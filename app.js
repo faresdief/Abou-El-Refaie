@@ -250,7 +250,7 @@ const renderCart = safe(() => {
         )}</select></label><label>${t("ad")}<input class="in" name="addr" autocomplete="street-address" value="${esc(draft.addr || "")}"></label></div>
 <label>${t("note")}<input class="in" name="note" value="${esc(draft.note || "")}"></label><div class="err" id="oe" role="alert"></div>
 <div class="tot"><span>${t("sum")}</span><span>${fmt(sum())} ${cur}</span></div><div class="tot"><span>${t("fee")}</span><span>${dl ? t("fee_d") : t("fee_p")}</span></div><div class="tot big"><span>${t("sum")}</span><b>${fmt(sum())} ${cur}</b></div>
-<button class="btn pri" type="submit">${t("wa")}</button><button class="btn sec" type="button" data-a="clear">${t("clear")}</button></form>`
+<button class="btn pri" type="submit">${t("cf_r")}</button><button class="btn sec" type="button" data-a="clear">${t("clear")}</button></form>`
     : "";
 });
 
@@ -444,20 +444,27 @@ document.addEventListener(
           : []),
         ...(d.note.trim() ? [`${t("w_nt")}: ${d.note.trim()}`] : []),
       ].join("\n");
-      const log = safeHistory(store.get("abu-orders", []));
-      log.push({
-        at: new Date().toISOString(),
-        total: sum(),
-        text: msg,
-        lines: cart.map(({ id, q, note, opt }) => ({ id, q, note, opt })),
-      });
-      store.set("abu-orders", log.slice(-20));
-      sendWA(msg);
-      saveCart();
-      closeAll();
-      renderAgain();
-      sync();
-      toast(t("sent"), 4600);
+      $("#cartBody").innerHTML = `<div class="cfv"><h3 class="cft">${t("cf_t")}</h3><p class="cfh">${t("cf_h")}</p><div class="cfs"><b>${t("cf_items")}</b>${cart
+        .map((l) => `<div class="cfl"><span>${esc(nm(mi(l.id)))} × ${fmt(l.q)}</span><b>${fmt(mi(l.id).p * l.q)} ${cur}</b></div>`)
+        .join("")}<div class="tot big"><span>${t("sum")}</span><b>${fmt(sum())} ${cur}</b></div></div><div class="cfs"><div class="cfl"><span>${t("w_ty")}</span><b>${dl ? t("w_dv") : t("w_pk")}</b></div><div class="cfl"><span>${t("name")}</span><b>${esc(d.name.trim())}</b></div><div class="cfl"><span>${t("phone")}</span><b dir="ltr">${esc(dig(d.phone))}</b></div>${dl ? `<div class="cfl"><span>${t("w_ar")}</span><b>${t("areas")[d.area | 0]}</b></div><div class="cfl"><span>${t("w_ad")}</span><b>${esc(d.addr.trim())}</b></div>` : ""}${d.note.trim() ? `<div class="cfl"><span>${t("w_nt")}</span><b>${esc(d.note.trim())}</b></div>` : ""}</div></div>`;
+      $("#cartFoot").innerHTML = `<button class="btn pri" id="cfYes" type="button" style="width:100%">${t("cf_yes")}</button><button class="btn sec" id="cfNo" type="button" style="width:100%;margin-top:8px">${t("cf_no")}</button>`;
+      $("#cfNo").onclick = () => renderCart();
+      $("#cfYes").onclick = () => {
+        const log = safeHistory(store.get("abu-orders", []));
+        log.push({
+          at: new Date().toISOString(),
+          total: sum(),
+          text: msg,
+          lines: cart.map(({ id, q, note, opt }) => ({ id, q, note, opt })),
+        });
+        store.set("abu-orders", log.slice(-20));
+        sendWA(msg);
+        saveCart();
+        closeAll();
+        renderAgain();
+        sync();
+        toast(t("sent"), 4600);
+      };
     }
     if (f.id === "resForm") {
       const tb = d.kind === "table";
