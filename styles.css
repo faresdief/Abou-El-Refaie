@@ -755,3 +755,11 @@ a.pill:hover {
   font-size: 0.85rem;
   border-bottom: 1px solid #83541c;
 }
+
+/* order confirmation */
+.cft{margin:0 0 4px}
+.cfh{color:var(--mu);font-size:.85rem;margin:0 0 14px}
+.cfs{margin-bottom:14px}
+.cfl{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--mu);font-size:.95rem}
+.cfl:last-child{border-bottom:0}
+.cfv .tot.big{margin-top:10px}
