@@ -73,6 +73,8 @@ test("malformed order history and reservation history cannot crash drafts", asyn
   await page.locator('#ordForm [name="phone"]').fill("01012345678");
   await page.locator('#ordForm [name="addr"]').fill("Test address only");
   await page.locator('#ordForm [type="submit"]').click();
+  await expect(page.locator("#cfYes")).toBeVisible();
+  await page.locator("#cfYes").click();
   await expect(page.locator(".fatal")).toHaveCount(0);
   expect(await page.evaluate(() => window.__wa.length)).toBe(1);
 });
@@ -85,6 +87,12 @@ test("WhatsApp is only a draft and does not erase cart or details", async ({
   await page.locator('#ordForm [name="phone"]').fill("01012345678");
   await page.locator('#ordForm [name="addr"]').fill("Test address only");
   await page.locator('#ordForm [type="submit"]').click();
+  expect(await page.evaluate(() => window.__wa.length)).toBe(0);
+  await expect(page.locator("#cfYes")).toBeVisible();
+  await page.locator("#cfNo").click();
+  await expect(page.locator('#ordForm [name="name"]')).toHaveValue("Test User");
+  await page.locator('#ordForm [type="submit"]').click();
+  await page.locator("#cfYes").click();
   expect(await page.evaluate(() => window.__wa.length)).toBe(1);
   expect(
     await page.evaluate(
@@ -132,10 +140,13 @@ test("service worker precaches every extracted module and offline reload works",
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  const cached = await page.evaluate(async () => {
-    const c = await caches.open("abu-v2-modules");
+  const cacheName = await page.evaluate(async () =>
+    (await (await fetch("/sw.js")).text()).match(/const CACHE = "([^"]+)"/)[1],
+  );
+  const cached = await page.evaluate(async (name) => {
+    const c = await caches.open(name);
     return (await c.keys()).map((x) => new URL(x.url).pathname);
-  });
+  }, cacheName);
   for (const file of ["styles.css", "app.js", "data.js", "cart.js", "pwa.js"])
     expect(cached).toContain("/" + file);
   await page.context().setOffline(true);
