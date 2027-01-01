@@ -746,3 +746,25 @@ a.pill:hover {
 .cfl{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--mu);font-size:.95rem}
 .cfl:last-child{border-bottom:0}
 .cfv .tot.big{margin-top:10px}
+
+/* ===== motion (from the reel) ===== */
+@keyframes abCurtainUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes abCurtainDown{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+#curtain{position:fixed;inset:0;z-index:9999;background:#050507;transform:translateY(100%);pointer-events:none}
+#curtain.run{animation:abCurtainUp .28s cubic-bezier(.4,0,.2,1) forwards}
+#curtain.out{animation:abCurtainDown .3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes abCardIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.cfv{animation:abCardIn 1s cubic-bezier(.22,.61,.36,1) both}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.22,.61,.36,1),transform .55s cubic-bezier(.22,.61,.36,1);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+.card{transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+.card:hover{transform:translateY(-4px)}
+.btn:active,button:active{transform:scale(.96)}
+.btn{transition:transform .25s cubic-bezier(.22,.61,.36,1)}
+@media(prefers-reduced-motion:reduce){
+ #curtain{display:none}
+ .cfv{animation:none}
+ .rv{opacity:1;transform:none;transition:none}
+ .card,.btn{transition:none}
+ .card:hover{transform:none}
+}

@@ -270,5 +270,27 @@
     </div>
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
     <script type="module" src="./app.js"></script>
-  </body>
+  <script>
+(function(){
+  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var c=document.createElement('div'); c.id='curtain'; c.setAttribute('aria-hidden','true'); document.body.appendChild(c);
+  function curtain(cb){ if(rm){cb();return;} c.classList.remove('out'); c.classList.add('run');
+    setTimeout(function(){ cb(); c.classList.remove('run'); c.classList.add('out'); setTimeout(function(){c.classList.remove('out')},320); },290); }
+  var busy=false;
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('[data-cart]') : null;
+    if(!t || busy || rm) return;
+    e.preventDefault(); e.stopPropagation();
+    curtain(function(){ busy=true; t.dispatchEvent(new MouseEvent('click',{bubbles:true})); busy=false; });
+  }, true);
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
+    es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, {rootMargin:'0px 0px -6% 0px', threshold:.12}) : null;
+  function reveal(el,i){ if(!el || el.classList.contains('rv')) return; if(rm){ el.classList.add('in'); return; }
+    el.classList.add('rv'); el.style.setProperty('--d', Math.min(i*70,420)+'ms'); if(io) io.observe(el); else el.classList.add('in'); }
+  function scan(){ var g=document.getElementById('grid'); if(!g) return; Array.prototype.forEach.call(g.children, function(el,i){ reveal(el,i); }); }
+  var g=document.getElementById('grid'); if(g){ new MutationObserver(scan).observe(g,{childList:true}); scan(); }
+})();
+</script>
+</body>
 </html>
